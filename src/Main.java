@@ -59,13 +59,13 @@ class drawComponents extends JPanel implements Runnable {
     public void run() {
         while(true) {
 
-            game.checkPointsPlayerA();
-            game.checkPointsPlayerB();
             game.ball.moveBallCoordinateX();
             game.ball.moveBallCoordinateY();
             game.ball.checkVerticalDirection();
             game.ball.checkCollisionLeftPaddle(game.leftPaddle.getCoordinateX(), game.leftPaddle.getCoordinateY());
             game.ball.checkCollisionRightPaddle(game.rightPaddle.getCoordinateX(), game.rightPaddle.getCoordinateY());
+            game.checkPointsPlayerB();
+            game.checkPointsPlayerA();
 
             /*
             pointsPlayerA = ball.checkPointsPlayerA(ballCoordinateX, pointsPlayerA);
@@ -267,8 +267,17 @@ class Ball {
         }
     }
 
-    public void resetBall (int ballCoordinateX, int ballCoordinateY) {
-
+    public void resetBall() {
+        if(coordinateX == 780 || coordinateX == 10) {
+            coordinateX = 20;
+            coordinateY = 20;
+            horizontalDirection = 1;
+        }
+        else if (coordinateX == 10) {
+            coordinateX = 20;
+            coordinateY = 20;
+            horizontalDirection = -1;
+        }
     }
 
     public void checkCollisionRightPaddle(int rightPaddleCoordinateX, int rightPaddleCoordinateY) {
@@ -303,12 +312,14 @@ class Game {
     }
 
     leftPaddle leftPaddle = new leftPaddle(20,20,20,90);
-    rightPaddle rightPaddle = new rightPaddle(760,20, 20, 90); Ball ball = new Ball(20,20,25,25,1,1, rightPaddle.getCoordinateX(), rightPaddle.getCoordinateY(), leftPaddle.getCoordinateY(), leftPaddle.getCoordinateX());
+    rightPaddle rightPaddle = new rightPaddle(760,20, 20, 90);
+    Ball ball = new Ball(20,20,25,25,1,1, rightPaddle.getCoordinateX(), rightPaddle.getCoordinateY(), leftPaddle.getCoordinateY(), leftPaddle.getCoordinateX());
 
     public void checkPointsPlayerA() {
         if (ball.getCoordinateX() == 780) {
             pointsPlayerA = pointsPlayerA + 1;
             System.out.println("El jugador A anoto un punto. Puntos: " + pointsPlayerA);
+            ball.resetBall();
         }
     }
 
@@ -316,6 +327,7 @@ class Game {
         if (ball.getCoordinateX() == 10) {
             pointsPlayerB = pointsPlayerB +  1;
             System.out.println("El jugador B anoto un punto. Puntos: " + pointsPlayerB);
+            ball.resetBall();
         }
     }
 }
