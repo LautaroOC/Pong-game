@@ -32,7 +32,6 @@ class drawComponents extends JPanel implements Runnable {
     public drawComponents() {
 
         gameThread = new Thread(this);
-        gameThread.start();
         setFocusable(true);
         addKeyListener(new KeyAdapter() {
             public void keyPressed(KeyEvent e) {
@@ -54,6 +53,7 @@ class drawComponents extends JPanel implements Runnable {
                 }
             }
         });
+        gameThread.start();
     }
 
     public void run() {
@@ -90,6 +90,8 @@ class drawComponents extends JPanel implements Runnable {
         game.leftPaddle.draw(g);
         game.rightPaddle.draw(g);
         game.ball.draw(g);
+        game.rightScore.draw(g);
+        game.leftScore.draw(g);
     }
 }
 
@@ -198,6 +200,7 @@ class Ball {
     private int rightPaddleCoordinateY;
     private int leftPaddleCoordinateX;
     private int leftPaddleCoordinateY;
+    private int ballSpeed = 5;
 
     public int getCoordinateX() {
         return coordinateX;
@@ -234,7 +237,6 @@ class Ball {
        this.rightPaddleCoordinateY = rightPaddleCoordinateY;
        this.leftPaddleCoordinateY = leftPaddleCoordinateY;
        this.leftPaddleCoordinateX = leftPaddleCoordinateX;
-
     }
 
     public void draw(Graphics g){
@@ -244,9 +246,9 @@ class Ball {
 
     public void moveBallCoordinateX() {
         if (horizontalDirection == 1) {
-            coordinateX = coordinateX + 5;
+            coordinateX = coordinateX + ballSpeed;
         } else {
-            coordinateX = coordinateX - 5;
+            coordinateX = coordinateX - ballSpeed;
         }
     }
 
@@ -268,15 +270,17 @@ class Ball {
     }
 
     public void resetBall() {
-        if(coordinateX == 780 || coordinateX == 10) {
-            coordinateX = 20;
+        if(coordinateX >= 780 || coordinateX <= 10) {
+            coordinateX = 40;
             coordinateY = 20;
             horizontalDirection = 1;
+            ballSpeed = 5;
         }
         else if (coordinateX == 10) {
             coordinateX = 20;
             coordinateY = 20;
             horizontalDirection = -1;
+            ballSpeed = 5;
         }
     }
 
@@ -287,6 +291,7 @@ class Ball {
                     horizontalDirection = -1;
                 }
             }
+            ballSpeed+=5;
         }
     }
 
@@ -297,7 +302,46 @@ class Ball {
                     horizontalDirection = 1;
                 }
             }
+            ballSpeed+=5;
         }
+    }
+}
+
+class rightScore {
+    int x;
+    int y;
+    Game game;
+
+    public rightScore(int x, int y, Game game){
+        this.x = x;
+        this.y = y;
+        this.game = game;
+    }
+
+    public void draw(Graphics g) {
+        g.setColor(Color.BLACK);
+        Font f = new Font("Arial", Font.BOLD, 50);
+        g.setFont(f);
+        g.drawString(Integer.toString(game.getPointsPlayerB()), x, y);
+    }
+}
+
+class leftScore {
+    int x;
+    int y;
+    Game game;
+
+    public leftScore(int x, int y, Game game){
+        this.x = x;
+        this.y = y;
+        this.game = game;
+    }
+
+    public void draw(Graphics g) {
+        g.setColor(Color.BLACK);
+        Font f = new Font("Arial", Font.BOLD, 50);
+        g.setFont(f);
+        g.drawString(Integer.toString(game.getPointsPlayerA()), x, y);
     }
 }
 
@@ -311,12 +355,22 @@ class Game {
         this.pointsPlayerB = pointsPlayerB;
     }
 
+    public int getPointsPlayerB() {
+        return pointsPlayerB;
+    }
+
+    public int getPointsPlayerA() {
+        return pointsPlayerA;
+    }
+
     leftPaddle leftPaddle = new leftPaddle(20,20,20,90);
     rightPaddle rightPaddle = new rightPaddle(760,20, 20, 90);
-    Ball ball = new Ball(20,20,25,25,1,1, rightPaddle.getCoordinateX(), rightPaddle.getCoordinateY(), leftPaddle.getCoordinateY(), leftPaddle.getCoordinateX());
+    Ball ball = new Ball(40,20,25,25,1,1, rightPaddle.getCoordinateX(), rightPaddle.getCoordinateY(), leftPaddle.getCoordinateY(), leftPaddle.getCoordinateX());
+    rightScore rightScore = new rightScore(700,600, this);
+    leftScore leftScore = new leftScore(65, 600, this);
 
     public void checkPointsPlayerA() {
-        if (ball.getCoordinateX() == 780) {
+        if (ball.getCoordinateX() >= 780) {
             pointsPlayerA = pointsPlayerA + 1;
             System.out.println("El jugador A anoto un punto. Puntos: " + pointsPlayerA);
             ball.resetBall();
@@ -324,7 +378,7 @@ class Game {
     }
 
     public void checkPointsPlayerB() {
-        if (ball.getCoordinateX() == 10) {
+        if (ball.getCoordinateX() <= 10) {
             pointsPlayerB = pointsPlayerB +  1;
             System.out.println("El jugador B anoto un punto. Puntos: " + pointsPlayerB);
             ball.resetBall();
