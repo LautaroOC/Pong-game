@@ -67,15 +67,6 @@ class drawComponents extends JPanel implements Runnable {
             game.checkPointsPlayerB();
             game.checkPointsPlayerA();
 
-            /*
-            pointsPlayerA = ball.checkPointsPlayerA(ballCoordinateX, pointsPlayerA);
-            pointsPlayerB = ball.checkPointsPlayerB(ballCoordinateX, pointsPlayerB);
-            ballCoordinateX = ball.moveBallCoordinateX(ballCoordinateX, horizontalDirection);
-            verticalDirection = ball.checkVerticalDirection(ballCoordinateY, verticalDirection);
-            ballCoordinateY = ball.moveBallCoordinateY(ballCoordinateY, verticalDirection);
-            horizontalDirection = ball.checkCollisionRightPaddle(ballCoordinateX,ballCoordinateY,rightPaddleCoordinateX,rightPaddleCoordinateY,horizontalDirection);
-            horizontalDirection = ball.checkCollisionLeftPaddle(ballCoordinateX, ballCoordinateY, leftPaddleCoordinateX, leftPaddleCoordinateY, horizontalDirection);
-            */
             repaint();
             try {
                 Thread.sleep(16);
@@ -100,12 +91,14 @@ class leftPaddle {
     private int coordinateX;
     private int width;
     private int height;
+    private Rectangle leftPaddleHitbox;
 
     public leftPaddle(int coordinateX, int coordinateY, int width, int height) {
        this.coordinateX = coordinateX;
        this.coordinateY = coordinateY;
        this.width = width;
        this.height = height;
+       this.leftPaddleHitbox = new Rectangle(coordinateX, coordinateY, width, height);
     }
 
     public int getCoordinateY() {
@@ -122,6 +115,10 @@ class leftPaddle {
 
     public int getHeight() {
         return height;
+    }
+
+    public Rectangle getHitbox() {
+        return leftPaddleHitbox;
     }
 
     public void draw(Graphics g) {
@@ -132,12 +129,14 @@ class leftPaddle {
     public void  moveUp() {
         if (coordinateY > 20) {
             coordinateY = coordinateY - 10;
+            leftPaddleHitbox.setLocation(coordinateX,coordinateY);
         }
     }
 
     public void moveDown() {
         if (coordinateY< 540) {
             coordinateY = coordinateY + 10;
+            leftPaddleHitbox.setLocation(coordinateX,coordinateY);
         }
     }
 }
@@ -147,12 +146,14 @@ class rightPaddle {
     private int coordinateX;
     private int width;
     private int height;
+    private Rectangle rightPaddleHitbox;
 
     public rightPaddle(int coordinateX, int coordinateY, int width, int height) {
         this.coordinateX = coordinateX;
         this.coordinateY = coordinateY;
         this.width = width;
         this.height = height;
+        this.rightPaddleHitbox = new Rectangle(coordinateX, coordinateY, width, height);
     }
 
     public int getCoordinateY() {
@@ -171,6 +172,11 @@ class rightPaddle {
         return height;
     }
 
+    public Rectangle getHitbox() {
+        return rightPaddleHitbox;
+    }
+
+
     public void draw(Graphics g) {
         g.setColor(Color.BLACK);
         g.fillRect(coordinateX,coordinateY,width,height);
@@ -179,12 +185,14 @@ class rightPaddle {
     public void moveUp() {
         if (coordinateY > 20) {
             coordinateY = coordinateY - 10;
+            rightPaddleHitbox.setLocation(coordinateX,coordinateY);
         }
     }
 
     public void moveDown() {
         if (coordinateY < 540) {
             coordinateY = coordinateY + 10;
+            rightPaddleHitbox.setLocation(coordinateX,coordinateY);
         }
     }
 }
@@ -201,6 +209,10 @@ class Ball {
     private int leftPaddleCoordinateX;
     private int leftPaddleCoordinateY;
     private int ballSpeed = 5;
+    private int speedValue = 1;
+    private leftPaddle leftPaddle;
+    private rightPaddle rightPaddle;
+    Rectangle ballHitbox;
 
     public int getCoordinateX() {
         return coordinateX;
@@ -226,7 +238,7 @@ class Ball {
         return verticalDirection;
     }
 
-    public Ball(int coordinateX, int coordinateY, int width, int height, int horizontalDirection, int verticalDirection, int rightPaddleCoordinateX, int rightPaddleCoordinateY, int leftPaddleCoordinateY, int leftPaddleCoordinateX) {
+    public Ball(int coordinateX, int coordinateY, int width, int height, int horizontalDirection, int verticalDirection, int rightPaddleCoordinateX, int rightPaddleCoordinateY, int leftPaddleCoordinateY, int leftPaddleCoordinateX, rightPaddle rightPaddle, leftPaddle leftPaddle) {
        this.coordinateX = coordinateX;
        this.coordinateY = coordinateY;
        this.width = width;
@@ -237,6 +249,9 @@ class Ball {
        this.rightPaddleCoordinateY = rightPaddleCoordinateY;
        this.leftPaddleCoordinateY = leftPaddleCoordinateY;
        this.leftPaddleCoordinateX = leftPaddleCoordinateX;
+       this.rightPaddle = rightPaddle;
+       this.leftPaddle = leftPaddle;
+       this.ballHitbox = new Rectangle(coordinateX, coordinateY, width, height);
     }
 
     public void draw(Graphics g){
@@ -247,16 +262,30 @@ class Ball {
     public void moveBallCoordinateX() {
         if (horizontalDirection == 1) {
             coordinateX = coordinateX + ballSpeed;
+            ballHitbox.setLocation(coordinateX,coordinateY);
+            if (coordinateX >= 740) {
+                //System.out.println("coords ball "+ ballHitbox.getLocation() + ballHitbox.getSize());
+                //System.out.println("coords leftPaddle " + rightPaddle.getHitbox().getLocation() + rightPaddle.getHitbox().getSize());
+            }
         } else {
             coordinateX = coordinateX - ballSpeed;
+            ballHitbox.setLocation(coordinateX,coordinateY);
+            System.out.println(coordinateX);
+            if (coordinateX <= 20) {
+                System.out.println("coords ball "+ ballHitbox.getLocation() + ballHitbox.getSize());
+                System.out.println("coords leftPaddle " + leftPaddle.getHitbox().getLocation() + leftPaddle.getHitbox().getSize());
+            }
         }
     }
 
     public void moveBallCoordinateY() {
         if (verticalDirection == 1) {
             coordinateY = coordinateY + 1;
+            ballHitbox.setLocation(coordinateX,coordinateY);
+
         } else {
             coordinateY = coordinateY - 1;
+            ballHitbox.setLocation(coordinateX,coordinateY);
         }
     }
 
@@ -274,36 +303,58 @@ class Ball {
             coordinateX = 40;
             coordinateY = 20;
             horizontalDirection = 1;
+            ballHitbox.setLocation(coordinateX,coordinateY);
             ballSpeed = 5;
+            speedValue = 1;
         }
         else if (coordinateX == 10) {
             coordinateX = 20;
             coordinateY = 20;
             horizontalDirection = -1;
+            ballHitbox.setLocation(coordinateX,coordinateY);
             ballSpeed = 5;
+            speedValue = 1;
         }
     }
 
     public void checkCollisionRightPaddle(int rightPaddleCoordinateX, int rightPaddleCoordinateY) {
+        if (rightPaddle.getHitbox().intersects(ballHitbox)) {
+            System.out.println("colision detectada");
+            horizontalDirection = -1;
+            speedValue += 1;
+            ballSpeed += speedValue;
+        }
+/*
         if (coordinateX == rightPaddleCoordinateX - 10){
             for (int i = 0; i < 90; i++) {
                 if (coordinateY == rightPaddleCoordinateY + i) {
                     horizontalDirection = -1;
                 }
             }
-            ballSpeed+=5;
+            speedValue +=1;
+            ballSpeed += speedValue;
         }
+*/
     }
 
     public void checkCollisionLeftPaddle(int leftPaddleCoordinateX, int leftPaddleCoordinateY) {
+        if (leftPaddle.getHitbox().intersects(ballHitbox)) {
+            System.out.println("colision detectada");
+            horizontalDirection = 1;
+            speedValue += 1;
+            ballSpeed += speedValue;
+        }
+/*
         if (coordinateX == leftPaddleCoordinateX + 10){
             for (int i = 0; i < 90; i++) {
                 if (coordinateY == leftPaddleCoordinateY + i) {
                     horizontalDirection = 1;
                 }
             }
-            ballSpeed+=5;
+            speedValue +=1;
+            ballSpeed += speedValue;
         }
+*/
     }
 }
 
@@ -365,7 +416,7 @@ class Game {
 
     leftPaddle leftPaddle = new leftPaddle(20,20,20,90);
     rightPaddle rightPaddle = new rightPaddle(760,20, 20, 90);
-    Ball ball = new Ball(40,20,25,25,1,1, rightPaddle.getCoordinateX(), rightPaddle.getCoordinateY(), leftPaddle.getCoordinateY(), leftPaddle.getCoordinateX());
+    Ball ball = new Ball(40,20,20,20,1,1, rightPaddle.getCoordinateX(), rightPaddle.getCoordinateY(), leftPaddle.getCoordinateY(), leftPaddle.getCoordinateX(), rightPaddle, leftPaddle);
     rightScore rightScore = new rightScore(700,600, this);
     leftScore leftScore = new leftScore(65, 600, this);
 
