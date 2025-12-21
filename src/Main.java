@@ -35,30 +35,16 @@ class drawComponents extends JPanel implements Runnable {
 
         gameThread = new Thread(this);
         setFocusable(true);
-        Timer moveTimer = new Timer(20,
-                e -> {
-                    switch (keyState) {
-                        case 1:
-                            game.rightPaddle.moveDown();
-                            break;
-                        case 2:
-                            game.rightPaddle.moveUp();
-                            break;
-                        case 3:
-                            game.leftPaddle.moveUp();
-                            break;
-                        case 4:
-                            game.leftPaddle.moveDown();
-                            break;
 
-                    }
-                });
+       gameThread.start();
+    }
+
+    public void run() {
 
         Action pressedUpAction = new AbstractAction() {
             @Override
             public void actionPerformed(ActionEvent actionEvent) {
                 keyState = 2;
-                moveTimer.start();
             }
         };
 
@@ -66,14 +52,12 @@ class drawComponents extends JPanel implements Runnable {
             @Override
             public void actionPerformed(ActionEvent actionEvent) {
                 keyState = 1;
-                moveTimer.start();
             }
         };
         Action pressedWAction = new AbstractAction() {
             @Override
             public void actionPerformed(ActionEvent actionEvent) {
                 keyState = 3;
-                moveTimer.start();
             }
         };
 
@@ -81,14 +65,12 @@ class drawComponents extends JPanel implements Runnable {
             @Override
             public void actionPerformed(ActionEvent actionEvent) {
                 keyState = 4;
-                moveTimer.start();
             }
         };
         Action releasedAction = new AbstractAction() {
             @Override
             public void actionPerformed(ActionEvent actionEvent) {
-                System.out.println("released key");
-                moveTimer.stop();
+                keyState = 0;
             }
         };
 
@@ -112,32 +94,6 @@ class drawComponents extends JPanel implements Runnable {
         this.getActionMap().put("SPressed", pressedSAction);
         this.getActionMap().put("SReleased", releasedAction);
 
-
-/*
-        addKeyListener(new KeyAdapter() {
-            public void keyPressed(KeyEvent e) {
-                if (e.getKeyCode() == KeyEvent.VK_W) {
-                    game.leftPaddle.moveUp();
-                    repaint();
-                } else if (e.getKeyCode() == KeyEvent.VK_S) {
-                    //leftPaddleCoordinateY = leftPaddle.moveDown(leftPaddleCoordinateY);
-                    game.leftPaddle.moveDown();
-                    repaint();
-                } else if (e.getKeyCode() == KeyEvent.VK_UP) {
-                    //rightPaddleCoordinateY = rightPaddle.moveUp(rightPaddleCoordinateY);
-                    game.rightPaddle.moveUp();
-                    repaint();
-                } else if (e.getKeyCode() == KeyEvent.VK_DOWN) {
-                    //rightPaddleCoordinateY = rightPaddle.moveDown(rightPaddleCoordinateY);
-                    game.rightPaddle.moveDown();
-                    repaint();
-                }
-            }
-        }); */
-        gameThread.start();
-    }
-
-    public void run() {
         while(true) {
 
             game.ball.moveBallCoordinateX();
@@ -148,9 +104,24 @@ class drawComponents extends JPanel implements Runnable {
             game.checkPointsPlayerB();
             game.checkPointsPlayerA();
 
+            switch (keyState) {
+                case 1:
+                    game.rightPaddle.moveDown();
+                    break;
+                case 2:
+                    game.rightPaddle.moveUp();
+                    break;
+                case 3:
+                    game.leftPaddle.moveUp();
+                    break;
+                case 4:
+                    game.leftPaddle.moveDown();
+                    break;
+            }
+
             repaint();
             try {
-                Thread.sleep(18);
+                Thread.sleep(20);
             } catch (InterruptedException e) {
                 System.out.println("Se interrumpio el hilo");
             }
