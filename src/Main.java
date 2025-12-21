@@ -1,5 +1,6 @@
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.ActionEvent;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 
@@ -28,11 +29,91 @@ public class Main {
 class drawComponents extends JPanel implements Runnable {
     Game game = new Game(0,0);
     Thread gameThread;
+    int keyState;
 
     public drawComponents() {
 
         gameThread = new Thread(this);
         setFocusable(true);
+        Timer moveTimer = new Timer(20,
+                e -> {
+                    switch (keyState) {
+                        case 1:
+                            game.rightPaddle.moveDown();
+                            break;
+                        case 2:
+                            game.rightPaddle.moveUp();
+                            break;
+                        case 3:
+                            game.leftPaddle.moveUp();
+                            break;
+                        case 4:
+                            game.leftPaddle.moveDown();
+                            break;
+
+                    }
+                });
+
+        Action pressedUpAction = new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent actionEvent) {
+                keyState = 2;
+                moveTimer.start();
+            }
+        };
+
+        Action pressedDownAction = new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent actionEvent) {
+                keyState = 1;
+                moveTimer.start();
+            }
+        };
+        Action pressedWAction = new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent actionEvent) {
+                keyState = 3;
+                moveTimer.start();
+            }
+        };
+
+        Action pressedSAction = new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent actionEvent) {
+                keyState = 4;
+                moveTimer.start();
+            }
+        };
+        Action releasedAction = new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent actionEvent) {
+                System.out.println("released key");
+                moveTimer.stop();
+            }
+        };
+
+        //rightPaddle
+        this.getInputMap().put(KeyStroke.getKeyStroke(KeyEvent.VK_UP, 0, false), "upPressed");
+        this.getInputMap().put(KeyStroke.getKeyStroke(KeyEvent.VK_UP, 0, true), "upReleased");
+        this.getActionMap().put("upPressed", pressedUpAction);
+        this.getActionMap().put("upReleased", releasedAction);
+        this.getInputMap().put(KeyStroke.getKeyStroke(KeyEvent.VK_DOWN, 0 , false), "downPressed");
+        this.getInputMap().put(KeyStroke.getKeyStroke(KeyEvent.VK_DOWN, 0 , true), "downReleased");
+        this.getActionMap().put("downPressed", pressedDownAction);
+        this.getActionMap().put("downReleased", releasedAction);
+
+        //leftPaddle
+        this.getInputMap().put(KeyStroke.getKeyStroke(KeyEvent.VK_W, 0, false), "WPressed");
+        this.getInputMap().put(KeyStroke.getKeyStroke(KeyEvent.VK_W, 0, true), "WReleased");
+        this.getActionMap().put("WPressed", pressedWAction);
+        this.getActionMap().put("WReleased", releasedAction);
+        this.getInputMap().put(KeyStroke.getKeyStroke(KeyEvent.VK_S, 0 , false), "SPressed");
+        this.getInputMap().put(KeyStroke.getKeyStroke(KeyEvent.VK_S, 0 , true), "SReleased");
+        this.getActionMap().put("SPressed", pressedSAction);
+        this.getActionMap().put("SReleased", releasedAction);
+
+
+/*
         addKeyListener(new KeyAdapter() {
             public void keyPressed(KeyEvent e) {
                 if (e.getKeyCode() == KeyEvent.VK_W) {
@@ -52,7 +133,7 @@ class drawComponents extends JPanel implements Runnable {
                     repaint();
                 }
             }
-        });
+        }); */
         gameThread.start();
     }
 
@@ -69,7 +150,7 @@ class drawComponents extends JPanel implements Runnable {
 
             repaint();
             try {
-                Thread.sleep(16);
+                Thread.sleep(18);
             } catch (InterruptedException e) {
                 System.out.println("Se interrumpio el hilo");
             }
@@ -204,10 +285,6 @@ class Ball {
     private int height;
     private int horizontalDirection;
     private int verticalDirection;
-    private int rightPaddleCoordinateX;
-    private int rightPaddleCoordinateY;
-    private int leftPaddleCoordinateX;
-    private int leftPaddleCoordinateY;
     private int ballSpeed = 5;
     private int speedValue = 1;
     private leftPaddle leftPaddle;
@@ -238,17 +315,13 @@ class Ball {
         return verticalDirection;
     }
 
-    public Ball(int coordinateX, int coordinateY, int width, int height, int horizontalDirection, int verticalDirection, int rightPaddleCoordinateX, int rightPaddleCoordinateY, int leftPaddleCoordinateY, int leftPaddleCoordinateX, rightPaddle rightPaddle, leftPaddle leftPaddle) {
+    public Ball(int coordinateX, int coordinateY, int width, int height, int horizontalDirection, int verticalDirection, rightPaddle rightPaddle, leftPaddle leftPaddle) {
        this.coordinateX = coordinateX;
        this.coordinateY = coordinateY;
        this.width = width;
        this.height = height;
        this.horizontalDirection = horizontalDirection;
        this.verticalDirection = verticalDirection;
-       this.rightPaddleCoordinateX = rightPaddleCoordinateX;
-       this.rightPaddleCoordinateY = rightPaddleCoordinateY;
-       this.leftPaddleCoordinateY = leftPaddleCoordinateY;
-       this.leftPaddleCoordinateX = leftPaddleCoordinateX;
        this.rightPaddle = rightPaddle;
        this.leftPaddle = leftPaddle;
        this.ballHitbox = new Rectangle(coordinateX, coordinateY, width, height);
@@ -263,18 +336,9 @@ class Ball {
         if (horizontalDirection == 1) {
             coordinateX = coordinateX + ballSpeed;
             ballHitbox.setLocation(coordinateX,coordinateY);
-            if (coordinateX >= 740) {
-                //System.out.println("coords ball "+ ballHitbox.getLocation() + ballHitbox.getSize());
-                //System.out.println("coords leftPaddle " + rightPaddle.getHitbox().getLocation() + rightPaddle.getHitbox().getSize());
-            }
         } else {
             coordinateX = coordinateX - ballSpeed;
             ballHitbox.setLocation(coordinateX,coordinateY);
-            System.out.println(coordinateX);
-            if (coordinateX <= 20) {
-                System.out.println("coords ball "+ ballHitbox.getLocation() + ballHitbox.getSize());
-                System.out.println("coords leftPaddle " + leftPaddle.getHitbox().getLocation() + leftPaddle.getHitbox().getSize());
-            }
         }
     }
 
@@ -319,7 +383,6 @@ class Ball {
 
     public void checkCollisionRightPaddle(int rightPaddleCoordinateX, int rightPaddleCoordinateY) {
         if (rightPaddle.getHitbox().intersects(ballHitbox)) {
-            System.out.println("colision detectada");
             horizontalDirection = -1;
             speedValue += 1;
             ballSpeed += speedValue;
@@ -339,7 +402,6 @@ class Ball {
 
     public void checkCollisionLeftPaddle(int leftPaddleCoordinateX, int leftPaddleCoordinateY) {
         if (leftPaddle.getHitbox().intersects(ballHitbox)) {
-            System.out.println("colision detectada");
             horizontalDirection = 1;
             speedValue += 1;
             ballSpeed += speedValue;
@@ -416,7 +478,7 @@ class Game {
 
     leftPaddle leftPaddle = new leftPaddle(20,20,20,90);
     rightPaddle rightPaddle = new rightPaddle(760,20, 20, 90);
-    Ball ball = new Ball(40,20,20,20,1,1, rightPaddle.getCoordinateX(), rightPaddle.getCoordinateY(), leftPaddle.getCoordinateY(), leftPaddle.getCoordinateX(), rightPaddle, leftPaddle);
+    Ball ball = new Ball(40,20,20,20,1,1, rightPaddle, leftPaddle);
     rightScore rightScore = new rightScore(700,600, this);
     leftScore leftScore = new leftScore(65, 600, this);
 
