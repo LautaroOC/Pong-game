@@ -3,6 +3,7 @@ import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
+import java.util.Random;
 
 public class Main {
     public static void main(String[] args) {
@@ -135,6 +136,7 @@ class drawComponents extends JPanel implements Runnable {
         game.ball.draw(g);
         game.rightScore.draw(g);
         game.leftScore.draw(g);
+        game.lineDivider.draw(g);
     }
 }
 
@@ -333,11 +335,20 @@ class Ball {
         }
     }
 
+    public int getRandomCoordinate(int min, int max) {
+        return (int) (Math.random() * (max-min) + min);
+    }
+
     public void resetBall() {
+        //collision with the borders improve it by making borders with hitbox.
         if(coordinateX >= 780 || coordinateX <= 10) {
-            coordinateX = 40;
-            coordinateY = 20;
-            horizontalDirection = 1;
+            coordinateX = getRandomCoordinate(300,500);
+            //coordinateX = 40;
+            coordinateY = getRandomCoordinate(225, 425);
+            //coordinateY = 20;
+            Random rand = new Random();
+            horizontalDirection = rand.nextBoolean() ? 1 : -1;
+            //horizontalDirection = 1;
             ballHitbox.setLocation(coordinateX,coordinateY);
             ballSpeed = 5;
             speedValue = 1;
@@ -376,6 +387,7 @@ class Ball {
             horizontalDirection = 1;
             speedValue += 1;
             ballSpeed += speedValue;
+            System.out.println("colision");
         }
 /*
         if (coordinateX == leftPaddleCoordinateX + 10){
@@ -429,6 +441,26 @@ class leftScore {
     }
 }
 
+class lineDivider {
+    int x;
+    int y;
+    int width;
+    int height;
+
+    public lineDivider(int x, int y, int width, int height) {
+        this.x = x;
+        this.y = y;
+        this.width = width;
+        this.height = height;
+    }
+    public void draw(Graphics g) {
+        g.setColor(Color.BLACK);
+        for (int i = 0; i <= 650 ; i = i+40) {
+            g.fillRect(x, y + i, width,height);
+        }
+    }
+}
+
 class Game {
 
     private int pointsPlayerA;
@@ -452,6 +484,7 @@ class Game {
     Ball ball = new Ball(40,20,20,20,1,1, rightPaddle, leftPaddle);
     rightScore rightScore = new rightScore(700,600, this);
     leftScore leftScore = new leftScore(65, 600, this);
+    lineDivider lineDivider = new lineDivider(400,10,15,15);
 
     public void checkPointsPlayerA() {
         if (ball.getCoordinateX() >= 780) {
