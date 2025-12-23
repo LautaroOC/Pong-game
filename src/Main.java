@@ -345,14 +345,16 @@ class Ball {
 
     public void resetBall() {
         if (((previousCoordinateX <= 0) && (coordinateX <= 0) || (previousCoordinateX >= 800) && (coordinateX >= 800))) {
-            System.out.println(coordinateX);
-            coordinateX = getRandomCoordinate(300, 500);
-            coordinateY = getRandomCoordinate(225, 425);
-            Random rand = new Random();
-            horizontalDirection = rand.nextBoolean() ? 1 : -1;
-            ballHitbox.setLocation(coordinateX, coordinateY);
-            ballSpeed = 5;
-            verticalSpeed = ballSpeed;
+
+                coordinateX = getRandomCoordinate(300, 500);
+                coordinateY = getRandomCoordinate(225, 425);
+
+                Random rand = new Random();
+                horizontalDirection = rand.nextBoolean() ? 1 : -1;
+                ballHitbox.setLocation(coordinateX, coordinateY);
+                ballSpeed = 5;
+                verticalSpeed = ballSpeed;
+
         }
         //collision with the borders improve it by making borders with hitbox.
         /*
@@ -463,6 +465,8 @@ class Game {
 
     private int pointsPlayerA;
     private int pointsPlayerB;
+    private long respawnTimePlayerA = 0;
+    private long respawnTimePlayerB = 0;
 
     public Game(int pointsPlayerA, int pointsPlayerB) {
         this.pointsPlayerA = pointsPlayerA;
@@ -485,18 +489,38 @@ class Game {
     lineDivider lineDivider = new lineDivider(400,10,15,15);
 
     public void checkPointsPlayerA() {
+
          if (ball.getCoordinateX() <= 0) {
-            pointsPlayerA = pointsPlayerA + 1;
-            System.out.println("El jugador A anoto un punto. Puntos: " + pointsPlayerA);
-            ball.resetBall();
+
+             if (respawnTimePlayerA == 0) {
+                 pointsPlayerA++;
+                 System.out.println("El jugador A anoto un punto. Puntos: " + pointsPlayerA);
+                 respawnTimePlayerA = System.currentTimeMillis() + 500;
+                 return;
+             }
+
+             if(System.currentTimeMillis() >= respawnTimePlayerA){
+
+                 ball.resetBall();
+                 respawnTimePlayerA = 0;
+             }
         }
     }
 
     public void checkPointsPlayerB() {
         if (ball.getCoordinateX() >= 800) {
-            pointsPlayerB = pointsPlayerB +  1;
-            System.out.println("El jugador B anoto un punto. Puntos: " + pointsPlayerB);
-            ball.resetBall();
+             if (respawnTimePlayerB == 0) {
+                 pointsPlayerB++;
+                 System.out.println("El jugador B anoto un punto. Puntos: " + pointsPlayerB);
+                 respawnTimePlayerB = System.currentTimeMillis() + 500;
+                 return;
+             }
+
+             if(System.currentTimeMillis() >= respawnTimePlayerB){
+
+                 ball.resetBall();
+                 respawnTimePlayerB = 0;
+             }
         }
     }
 }
